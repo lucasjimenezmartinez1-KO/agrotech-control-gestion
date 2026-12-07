@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agro Tech · Control de gestión 2027</title>
+<meta name="claude:search" content="Simulador de control de gestión de una empresa simulada de agricultura de precisión para un trabajo universitario. Se mueven hipótesis del presupuesto 2027 y se ven al momento el EBITDA, la caja mensual en un gráfico y avisos de decisión. Incluye un cuadro de mando integral con semáforos editables y un mapa estratégico interactivo. Cabecera verde oscuro, fondo crema y tarjetas.">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --forest:#12291F;--bg:#F5F3EC;--card:#FCFBF7;--ink:#16241D;--mut:#55606B;--line:#DCD8CB;
+  --g:#23744A;--gold:#D9A82E;--goldtx:#8C6A10;--red:#B3402A;--amb:#8A6510;
+  --okbg:#E2EFE6;--ambg:#F5EAD0;--kobg:#F5DFD8;
+  --le1:#2160C4;--le2:#18864B;--both:#7B3FC4;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Space Grotesk',Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.4vw,32px);line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 20px;max-width:75ch}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px)}
+section.band{padding:clamp(28px,4vw,56px) 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ok{color:var(--g)}.am{color:var(--amb)}.ko{color:var(--red)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Barra superior fija */
+.bar{position:sticky;top:0;z-index:20;background:var(--forest);color:#F5F3EC;border-bottom:3px solid var(--gold)}
+.bar .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{font:700 20px 'Space Grotesk',Inter,sans-serif;white-space:nowrap;letter-spacing:-.01em}
+.brand small{font:500 13px Inter,sans-serif;color:#B9CDBF;margin-left:8px}
+.nav{display:flex;gap:4px;margin-right:auto}
+.nav a{color:#D7E4DB;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:#1E3D2F;color:#fff}
+.pres{display:flex;background:#0B1C15;border-radius:24px;padding:4px;gap:2px}
+.pres button{font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:20px;border:0;background:transparent;color:#D7E4DB;cursor:pointer}
+.pres button:hover{color:#fff}
+.pres button[aria-pressed=true]{background:#86D3A5;color:var(--forest)}
+@media(max-width:900px){.nav{display:none}.brand small{display:none}.bar .wrap{justify-content:space-between;flex-wrap:nowrap;gap:10px}}
+@media(max-width:480px){.brand{font-size:17px}.pres button{padding:0 11px;font-size:14px}}
+
+/* Cabecera */
+.hero{background:var(--forest);color:#F5F3EC;padding:clamp(20px,2.6vw,36px) 0 clamp(24px,3vw,40px)}
+.hero h1{font-size:clamp(28px,3.4vw,48px);line-height:1.05;margin:0 0 10px;max-width:26ch;text-wrap:balance}
+.hero p{margin:0;color:#C3D6CA;max-width:68ch;font-size:17px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #3A5A4A;border-radius:20px;padding:6px 14px;font-size:14px;color:#D7E4DB}
+.chip b{color:#86D3A5}
+.chip.bad b{color:#F08C74}
+
+/* Simulador */
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.main>.ctl{order:2}}
+.ctl h3{margin:0 0 4px;font-size:19px}
+.ctl .scen{color:var(--mut);font-size:14px;margin:0 0 14px}
+.ctl label{display:block;font-weight:600;margin-top:16px;font-size:15px}
+.ctl .v{float:right;font-variant-numeric:tabular-nums;color:var(--g);white-space:nowrap;font-weight:700}
+.ctl input[type=range]{width:100%;height:44px;accent-color:var(--g);margin:0;cursor:pointer}
+.ctl small{color:var(--mut);display:block;margin-top:-6px;font-size:13px}
+.reset{margin-top:18px;width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-weight:600;cursor:pointer}
+.reset:hover{border-color:var(--g);color:var(--g)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px 16px}
+.kpi .l{font-size:14px;color:var(--mut)}
+.kpi .num{font-size:clamp(22px,2.4vw,32px);font-weight:700;white-space:nowrap;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px;color:var(--mut)}
+.chartcard{margin-top:16px}
+.chartcard .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chartcard strong{font:600 18px 'Space Grotesk',Inter,sans-serif}
+.fig{position:relative;height:clamp(280px,34vw,400px);margin-top:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:20px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* Alertas */
+.alerts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.al{border-left:6px solid var(--g);padding:14px 18px;background:var(--card);border-radius:10px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.al.w{border-left-color:var(--amb)}.al.k{border-left-color:var(--red)}
+.al .tag{font-size:13px;font-weight:700;color:var(--g)}
+.al.w .tag{color:var(--amb)}.al.k .tag{color:var(--red)}
+.al b{display:block;font-size:17px;margin:2px 0 4px}
+.al span.t{color:var(--mut)}
+
+/* CMI */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:640px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum .card{padding:14px 16px}
+.sum .num{font-size:34px;font-weight:700;line-height:1.1}
+.sum .l{color:var(--mut);font-size:14px}
+.sum .ok-c{border-top:5px solid var(--g)}.sum .am-c{border-top:5px solid var(--amb)}.sum .ko-c{border-top:5px solid var(--red)}.sum .av-c{border-top:5px solid var(--gold)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:14px;color:var(--mut);font-weight:600;background:#EFECE2}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr.obj{cursor:pointer}
+tbody tr.obj:hover td{background:#F3F1E9}
+.cod{font:700 15px 'Space Grotesk',Inter,sans-serif;min-height:44px;min-width:56px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;padding:0 10px}
+.cod:hover{border-color:var(--g);color:var(--g)}
+.on-t{font-weight:600;display:block}
+.on-s{color:var(--mut);font-size:14px;display:block}
+td input{width:84px;font:16px Inter,sans-serif;padding:8px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.unit{color:var(--mut);margin-left:4px}
+.auto{font-weight:600}
+.auto small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.per td{background:#E7F1EC;font:700 16px 'Space Grotesk',Inter,sans-serif;color:var(--forest)}
+.bar-c{display:inline-block;width:64px;height:8px;border-radius:4px;background:#E6E2D5;vertical-align:middle;margin-right:8px;overflow:hidden}
+.bar-c i{display:block;height:100%}
+.st{font-weight:700;white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap}
+.pill.ok{background:var(--okbg)}.pill.am{background:var(--ambg)}.pill.ko{background:var(--kobg)}
+@media(max-width:760px){
+  #cmi thead{display:none}
+  #cmi,#cmi tbody,#cmi tr,#cmi td{display:block;width:100%}
+  #cmi tr.obj{border-bottom:1px solid var(--line);padding:8px 0}
+  #cmi td{border:0;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+  #cmi td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left;flex:none}
+  #cmi td.full{display:block;text-align:left}
+  #cmi td.full::before{content:none}
+  #cmi .per td{display:block;text-align:left}
+}
+
+/* Mapa estratégico */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:1180px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
+.mapscroll{overflow-x:auto;padding-bottom:6px}
+.map{position:relative;min-width:760px;display:flex;flex-direction:column;gap:38px;padding:16px 16px 40px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.mrow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:stretch}
+.mlab{font:600 15px 'Space Grotesk',Inter,sans-serif;color:var(--forest);display:flex;align-items:center;border-right:2px solid var(--line);padding-right:10px;line-height:1.2}
+.mboxes{display:grid;gap:26px}
+.mb{position:relative;z-index:1;text-align:left;border:1px solid var(--line);border-left:6px solid var(--le1);border-radius:10px;padding:10px 12px;min-height:84px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:4px;transition:opacity .2s,box-shadow .2s}
+.mb.ok{background:var(--okbg)}.mb.am{background:var(--ambg)}.mb.ko{background:var(--kobg)}
+.mb .c{font:700 13px 'Space Grotesk',Inter,sans-serif;color:var(--mut)}
+.mb .t{font-weight:600;font-size:14.5px;line-height:1.25;color:var(--ink)}
+.mb .s{font-size:13px;font-weight:700}
+.mb.ok .s{color:var(--g)}.mb.am .s{color:var(--amb)}.mb.ko .s{color:var(--red)}
+.mb:hover{box-shadow:0 0 0 2px var(--ink) inset}
+.mb[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.map.has-sel .mb.dim{opacity:.38}
+.vp{position:relative;margin:-14px 0;background:linear-gradient(90deg,#F3E2B0,#F8EDCD);border:1px solid #E5C875;border-radius:10px;padding:10px 16px;text-align:center;font:600 16px 'Space Grotesk',Inter,sans-serif;color:#5C4508}
+.edge{fill:none;stroke:#8B948E;stroke-width:1.6;transition:opacity .2s}
+.edge.on{stroke:var(--ink);stroke-width:2.6}
+.map.has-sel .edge:not(.on){opacity:.15}
+.mleg{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mut);margin-top:12px}
+.mleg i{display:inline-block;width:6px;height:16px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.panel{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
+.panel .empty{color:var(--mut)}
+
+/* Ficha */
+.ficha h3{font-size:22px;margin:0 0 2px;line-height:1.2}
+.ficha .sub{color:var(--mut);font-size:14px;margin-bottom:12px}
+.ficha .lt{display:inline-block;padding:2px 10px;border-radius:12px;color:#fff;font-size:13px;font-weight:600}
+.ficha dl{margin:0;display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px 14px;font-size:15px}
+.ficha dt{color:var(--mut);font-size:14px}
+.ficha dd{margin:0}
+.ficha+.ficha{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+.rels{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.rels p{margin:4px 0}
+.rels b{color:var(--mut);font-weight:600;font-size:14px}
+.rel{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:3px 4px 0 0;background:var(--bg);font-size:14px;cursor:pointer;min-height:32px}
+.rel:hover{border-color:var(--ink)}
+@media(max-width:520px){.ficha dl{grid-template-columns:minmax(0,1fr)}.ficha dt{margin-top:6px}}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(18,41,31,.35)}
+dialog::backdrop{background:rgba(18,41,31,.55)}
+.dlg-in{padding:24px}
+.dlg-x{float:right;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
+
+footer{color:var(--mut);font-size:14px;padding:8px 0 40px}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <div class="brand">Agro Tech<small>Del dato a la decisión</small></div>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#simulador">Simulador</a><a href="#decisiones">Decisiones</a><a href="#cmi-sec">Cuadro de mando</a><a href="#mapa">Mapa estratégico</a>
+  </nav>
+  <div class="pres" role="group" aria-label="Escenario del presupuesto">
+    <button data-p="pes" aria-pressed="false">Pesimista</button><button data-p="base" aria-pressed="true">Base</button><button data-p="opt" aria-pressed="false">Optimista</button>
+  </div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <h1>Control de gestión 2027: metas, caja y decisiones</h1>
+  <p>Cuadro del Controller para el comité mensual. Cambia las hipótesis del presupuesto y mira al momento cómo responden el EBITDA, la tesorería y los semáforos del cuadro de mando integral.</p>
+  <div class="meta">
+    <span class="chip">Capital <b>160.000 €</b></span>
+    <span class="chip">Póliza de reserva <b>25.000 €</b></span>
+    <span class="chip">Colchón mínimo <b>20.000 €</b></span>
+    <span class="chip" id="testchip">Modelo frente al Excel <b>comprobando…</b></span>
+  </div>
+</div></header>
+
+<section class="band" id="simulador"><div class="wrap">
+  <h2>¿Qué pasa con la caja si cambian las hipótesis?</h2>
+  <p class="lead">Réplica mensual del presupuesto de tesorería, con el IVA al 21 % y el Modelo 303 trimestral.</p>
+  <div class="main">
+    <div class="card ctl">
+      <h3>Hipótesis</h3>
+      <p class="scen" id="scen"></p>
+      <label for="kv">Ventas frente al plan <span class="v" id="kvv"></span></label>
+      <input id="kv" type="range" min="-40" max="40" step="5" value="0"><small>Suscripciones y servicios puntuales</small>
+      <label for="kcv">Coste variable unitario <span class="v" id="kcvv"></span></label>
+      <input id="kcv" type="range" min="-20" max="30" step="5" value="0"><small>Hardware, cloud y desplazamientos</small>
+      <label for="ld">Cobro a agricultores directos <span class="v" id="ldv"></span></label>
+      <input id="ld" type="range" min="0" max="3" step="1" value="0"><small>Base: al contado por domiciliación SEPA</small>
+      <label for="lc">Cobro a cooperativas y regantes <span class="v" id="lcv"></span></label>
+      <input id="lc" type="range" min="0" max="4" step="1" value="2"><small>Base: a 60 días</small>
+      <label for="ex">Personal extra desde julio <span class="v" id="exv"></span></label>
+      <input id="ex" type="range" min="0" max="6000" step="100" value="0"><small>Sin IVA. Un técnico más ≈ 2.300 €/mes</small>
+      <label for="cx">Inversión extra en julio <span class="v" id="cxv"></span></label>
+      <input id="cx" type="range" min="0" max="20000" step="200" value="0"><small>Sin IVA. Un tercer dron ≈ 5.200 €</small>
+      <button class="reset" id="reset" type="button">Volver al escenario base</button>
+    </div>
+    <div>
+      <div class="kpis" id="kpis" aria-live="polite"></div>
+      <div class="card chartcard">
+        <div class="hd"><strong>Saldo de tesorería mes a mes, 2027</strong><span class="leg" style="margin:0" id="chartnote"></span></div>
+        <div class="fig"><svg id="ch" role="img" aria-label="Saldo de caja mensual de 2027 del escenario simulado frente al escenario base y al colchón mínimo de 20.000 euros"></svg></div>
+        <div class="leg">
+          <span><i style="background:var(--g)"></i>Escenario simulado</span>
+          <span><i style="background:#9AA39D"></i>Escenario base</span>
+          <span><i style="background:repeating-linear-gradient(90deg,var(--red) 0 6px,transparent 6px 10px)"></i>Colchón mínimo de 20.000 €</span>
+          <span><i style="background:var(--red);width:10px;height:10px;border-radius:50%"></i>Mes bajo el colchón</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="decisiones" style="padding-top:0"><div class="wrap">
+  <h2>¿Qué decisión hay que tomar?</h2>
+  <p class="lead">Avisos generados a partir del escenario simulado.</p>
+  <div class="alerts" id="alerts" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="cmi-sec" style="padding-top:0"><div class="wrap">
+  <h2>¿Vamos bien frente a las metas?</h2>
+  <p class="lead">Escribe el valor real y el semáforo se recalcula. Verde desde el 95 % de cumplimiento, ámbar entre el 85 % y el 95 %, rojo por debajo; el cumplimiento se limita al 120 %. F1, F2 y F3 se toman del simulador. Pulsa una fila para ver su ficha.</p>
+  <div class="sum" id="sum"></div>
+  <table id="cmi">
+    <thead><tr><th>Cód.</th><th>Objetivo</th><th>Indicador</th><th style="text-align:right">Meta</th><th style="text-align:right">Real</th><th>Cumplimiento</th><th>Estado</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p style="color:var(--mut);font-size:14px;margin-top:12px">Los valores reales de partida son simulados para el trabajo.</p>
+</div></section>
+
+<section class="band" id="mapa" style="padding-top:0"><div class="wrap">
+  <h2>Mapa estratégico</h2>
+  <p class="lead">Cada objetivo toma el color de su semáforo en el cuadro de mando. Pulsa uno para ver su ficha y sus relaciones causa-efecto.</p>
+  <div class="mapwrap">
+    <div>
+      <div class="mapscroll"><div class="map" id="map"></div></div>
+      <div class="mleg">
+        <span><i style="background:var(--le1)"></i>LE1. Crecimiento empresarial rentable y sostenible</span>
+        <span><i style="background:var(--le2)"></i>LE2. Liderazgo tecnológico en agricultura de precisión</span>
+        <span><i style="background:var(--both)"></i>Sirve a las dos líneas</span>
+      </div>
+    </div>
+    <aside class="card panel" id="panel" aria-live="polite"><p class="empty">Pulsa un objetivo del mapa para ver su ficha y sus relaciones causa-efecto.</p></aside>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  Agro Tech · Trabajo de Control de Gestión, Facultad de Economía y Empresa (Unizar), curso 2026-2027. Datos simulados. Todo se calcula en el navegador, sin conexión.
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><div class="dlg-in"><button class="dlg-x" id="dlg-x" type="button" aria-label="Cerrar ficha">×</button><div id="dlg-c"></div></div></dialog>
+
+<script>
+(function(){
+'use strict';
+/* ===================== MODELO (sin DOM) ===================== */
+/* Series con todos los decimales, copiadas del Excel "Presupuesto AgroTech Trabajo Final CG.xlsx":
+   subs = hoja 2 fila 18 · dir = hoja 2 fila 25 · coop = hoja 2 fila 26 · cv = hoja 3 fila 9 */
+var D={
+  subs:[1040,3114.8,6739.226,10865.52987,13931.20222065,15941.5462095468,17161.838478499,17856.0292861065,20626.749139676,24423.6153939776,27941.4973170077,29881.7898304227],
+  vuelos:[2160,2880,4320,5040,5400,5040,3600,2160,2880,2160,1800,1440],
+  sens:[2000,2500,3500,4000,4000,3500,2500,1500,2500,2000,1500,1000],
+  dir:[4680,6937.4,11189.613,14472.764935,16365.601110325,16510.7731047734,14680.9192392495,12588.0146430533,15693.374569838,16371.8076969888,17270.7486585039,17380.8949152113],
+  coop:[520,1557.4,3369.613,5432.764935,6965.601110325,7970.77310477338,8580.91923924951,8928.01464305326,10313.374569838,12211.8076969888,13970.7486585039,14940.8949152113],
+  cv:[2282.4,3526.688,5663.55456,6809.8367872,6601.687603264,5849.62916524768,4789.78101942144,3678.13211432434,5850.94145375271,6384.78674648395,6081.16281275153,5022.20699868777],
+  cf:[11600,11600,11600,11600,11600,11600,19200,19200,19200,19200,19200,19200],
+  cfiva:[3780,3780,3780,3780,3780,3780,3780,3780,3780,3780,3780,3780]
+};
+var CAPITAL=160000,SALIDA_CAPEX=88699,IVA_CAPEX=15099,AMORT=17940,IS=0.15,IVA=0.21,COL=20000;
+var P={
+  base:{kv:0,kcv:0,ld:0,lc:2,ex:0,cx:0},
+  pes:{kv:-25,kcv:15,ld:1,lc:3,ex:0,cx:0},
+  opt:{kv:25,kcv:-5,ld:0,lc:1,ex:2300,cx:5200}
+};
+var PNAME={base:'Base',pes:'Pesimista',opt:'Optimista'};
+
+function sim(p){
+  var fv=1+p.kv/100,fc=1+p.kcv/100,rep=[],sop=[],cvar=[],sales=0,cvT=0,cfT=0,subs=0,m;
+  for(m=0;m<12;m++){
+    var v=(D.subs[m]+D.vuelos[m]+D.sens[m])*fv;
+    sales+=v;subs+=D.subs[m]*fv;
+    cvar[m]=D.cv[m]*fv*fc;cvT+=cvar[m];
+    cfT+=D.cf[m]+(m>=6?p.ex:0);
+    rep.push(v*IVA);
+    sop.push(cvar[m]*IVA+D.cfiva[m]*IVA+(m===0?IVA_CAPEX:0)+(m===6?p.cx*IVA:0));
+  }
+  var comp=0,q=[];
+  for(var i=0;i<4;i++){
+    var r=comp;for(m=i*3;m<i*3+3;m++)r+=rep[m]-sop[m];
+    if(r<0){comp=r;q.push(0)}else{comp=0;q.push(r)}
+  }
+  var pay={3:q[0],6:q[1],9:q[2]},bal=0,cash=[];
+  for(m=0;m<12;m++){
+    var c=(m===0?CAPITAL:0);
+    if(m-p.ld>=0)c+=D.dir[m-p.ld]*fv*(1+IVA);
+    if(m-p.lc>=0)c+=D.coop[m-p.lc]*fv*(1+IVA);
+    var g=(m===0?SALIDA_CAPEX:0)+(m===6?p.cx*(1+IVA):0)+cvar[m]*(1+IVA)+D.cf[m]+(m>=6?p.ex:0)+D.cfiva[m]*IVA+(pay[m]||0);
+    bal+=c-g;cash.push(bal);
+  }
+  var ebitda=sales-cvT-cfT,bai=ebitda-AMORT-(p.cx/4)*0.5,net=bai>0?bai*(1-IS):bai;
+  var min=Math.min.apply(null,cash);
+  return{sales:sales,ebitda:ebitda,marg:ebitda/sales*100,net:net,cash:cash,min:min,minM:cash.indexOf(min),
+    end:cash[11],q4:q[3],afterQ4:cash[11]-q[3],pays:[q[0],q[1],q[2]],subsPct:subs/sales*100};
+}
+
+var EXPECT={
+  base:{sales:258904,ebitda:11563,marg:4.5,net:-6377,min:47226,end:76277,q4:13297,pays:[0,0,3315],
+    cash:[61808,53541,48463,47226,50724,57804,58207,58638,60937,60516,66540,76277]},
+  pes:{sales:194178,ebitda:-44564,marg:-22.9,net:-62504,min:-6431,end:-6431,q4:4825,pays:[0,0,null],
+    cash:[56525,44698,32689,23815,19079,18490,13411,9223,1780,-2848,-6229,-6431]},
+  opt:{sales:323630,ebitda:50763,marg:15.7,net:27347,min:55273,end:126811,q4:17446,pays:[0,0,9203],
+    cash:[62706,56524,55273,60080,71171,85880,84672,89112,95651,95341,108901,126811]}
+};
+/* Las series de 5.1 están redondeadas a céntimos y el Excel calcula con todos los decimales.
+   Por eso se admite una diferencia de 1 € como máximo (se informa aparte); más de 1 € es un fallo. */
+function runTests(){
+  var fails=[],near=[],checks=0;
+  Object.keys(EXPECT).forEach(function(k){
+    var r=sim(P[k]),e=EXPECT[k];
+    function eq(name,got,exp,dec){if(exp===null)return;checks++;var g=dec?Math.round(got*10)/10:Math.round(got);
+      if(g===exp)return;
+      var msg=PNAME[k]+' · '+name+': Excel '+exp+', app '+(dec?g:got.toFixed(2));
+      if(!dec&&Math.abs(got-exp)<=1)near.push(msg);else fails.push(msg);}
+    ['sales','ebitda','net','min','end','q4'].forEach(function(f){eq(f,r[f],e[f])});
+    eq('marg',r.marg,e.marg,true);
+    e.pays.forEach(function(v,i){eq('pagoIVA T'+(i+1),r.pays[i],v)});
+    e.cash.forEach(function(v,i){eq('caja mes '+(i+1),r.cash[i],v)});
+  });
+  if(typeof console!=='undefined'){
+    if(fails.length){console.error('runTests: '+fails.length+' fallos de '+checks+' comprobaciones');fails.forEach(function(f){console.error('  ✗ '+f)})}
+    else console.info('runTests: OK. Los 3 escenarios cuadran con el Excel: '+(checks-near.length)+' de '+checks+' comprobaciones exactas al euro'+(near.length?' y '+near.length+' a menos de 1 € por el redondeo a céntimos de las series:':'.'));
+    near.forEach(function(f){console.info('  ≈ '+f)});
+  }
+  return{ok:fails.length===0,checks:checks,exact:checks-near.length,near:near,fails:fails};
+}
+if(typeof window==='undefined'){module.exports={sim:sim,runTests:runTests,P:P};return;}
+window.runTests=runTests;
+
+/* ===================== FORMATO ===================== */
+var eur=function(n){var r=Math.round(n);return (r<0?'−':'')+Math.abs(r).toLocaleString('de-DE')+' €'};
+var dec1=function(n){var s=(Math.round(n*10)/10).toLocaleString('de-DE',{maximumFractionDigits:1});return s.replace('-','−')};
+var pct=function(n){return dec1(n)+' %'};
+var MF=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var M=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+
+/* ===================== OBJETIVOS (CMI) ===================== */
+var CM='Comercial y Marketing',DF='Dirección Financiera',DG='Dirección General',TS='Tecnología y Sistemas',PT='Personas y Talento';
+var OBJ=[
+ {c:'F1',p:'F',le:'LE1',map:'Incrementar la cifra de ventas',smart:'Incrementar las ventas un 25 % en el año 1 con paquetes para cooperativas',kpi:'Ventas 2027 frente al presupuesto (que ya recoge el +25 %)',m:258904,u:'€',auto:'sales',resp:CM,ini:'Paquetes para cooperativas vinculados a las ayudas al regadío'},
+ {c:'F2',p:'F',le:'LE1',map:'Diversificar los ingresos',smart:'Que al menos el 70 % de las ventas sean suscripciones al cierre del año 1',kpi:'% de ventas por suscripción',m:70,u:'%',auto:'subs',resp:DF,ini:'Vincular cada instalación de sensores a una cuota anual'},
+ {c:'F3',p:'F',le:'Ambas',map:'Mejorar el margen de beneficio operativo',smart:'Margen EBITDA ≥ 5 % sobre ventas al cierre del año 1',kpi:'Margen EBITDA',m:5,u:'%',auto:'marg',resp:DG,ini:'Renting de equipos y pilotos por campaña para contener costes fijos'},
+ {c:'F4',p:'F',le:'LE1',low:1,map:'Asegurar la liquidez de la empresa',smart:'Plazo medio de cobro ≤ 60 días durante el año 1',kpi:'Plazo medio de cobro',m:60,u:'d',r:54,resp:DF,ini:'Anticipo al instalar kits y domiciliación de cuotas'},
+ {c:'C1',p:'C',le:'LE1',map:'Aumentar la cuota de mercado',smart:'Aumentar al menos un 10 % los clientes activos (fincas de ~60 ha) en el valle del Ebro',kpi:'Incremento de clientes activos',m:10,u:'%',r:26,resp:CM,ini:'Parcelas piloto gratuitas con resultados medibles'},
+ {c:'C2',p:'C',le:'LE1',map:'Aumentar la cuota de mercado',smart:'Firmar al menos 2 convenios con cooperativas o regantes en el año 1',kpi:'N.º de acuerdos activos',m:2,u:'',r:2,resp:CM,ini:'Paquetes ligados a ayudas de modernización'},
+ {c:'C3',p:'C',le:'LE1',map:'Fidelizar a los clientes',smart:'Renovación anual de suscripciones ≥ 85 %',kpi:'Tasa de renovación',m:85,u:'%',r:88,resp:CM,ini:'Postventa que demuestra el ahorro de cada campaña'},
+ {c:'C4',p:'C',le:'LE2',map:'Cumplir las expectativas del cliente',smart:'Ahorro medio ≥ 15 % en agua e insumos por finca tras la 1.ª campaña',kpi:'% medio de ahorro por finca',m:15,u:'%',r:17,resp:TS,ini:'Informes claros con recomendaciones de riego y abonado'},
+ {c:'C5',p:'C',le:'LE2',map:'Reconocimiento de marca',smart:'≥ 80 % de clientes nos ven como referente tecnológico',kpi:'% de clientes que valoran la tecnología con ≥ 4/5',m:80,u:'%',r:74,resp:CM,ini:'Casos de éxito locales y feria FIMA'},
+ {c:'P1',p:'P',le:'LE2',map:'Mejorar el desarrollo tecnológico',smart:'Implantar al menos 4 mejoras validadas en la app en el año 1',kpi:'N.º de funcionalidades nuevas',m:4,u:'',r:4,resp:TS,ini:'Sensores con memoria local para zonas sin cobertura'},
+ {c:'P2',p:'P',le:'LE2',low:1,map:'Mejorar la fiabilidad y reducir errores',smart:'Errores de sensores y plataforma < 2 % (disponibilidad > 98 %)',kpi:'% de errores',m:2,u:'%',r:1.4,resp:TS,ini:'Alertas automáticas de fallos y sensores de repuesto'},
+ {c:'P3',p:'P',le:'LE2',map:'Reducir el tiempo de elaboración de informes',smart:'≥ 90 % de informes de dron entregados en menos de 24 h',kpi:'% de informes en < 24 h',m:90,u:'%',r:92,resp:TS,ini:'Automatizar el cruce dron + sensores + meteo en la IA'},
+ {c:'P4',p:'P',le:'LE2',low:1,map:'Mejorar el desarrollo tecnológico',smart:'Tiempo medio de desarrollo e implantación ≤ 30 días',kpi:'Días de desarrollo',m:30,u:'d',r:28,resp:TS,ini:'Metodología ágil (sprints quincenales) y pruebas automáticas'},
+ {c:'P5',p:'P',le:'Ambas',map:'Mejorar la resolución de incidencias',smart:'≥ 90 % de incidencias resueltas en 48 h o menos',kpi:'% de incidencias en ≤ 48 h',m:90,u:'%',r:92,resp:TS,ini:'Canal directo de soporte (app y WhatsApp)'},
+ {c:'A2',p:'A',le:'LE1',map:'Capacitar al equipo',smart:'Formar al 100 % del equipo comercial en venta consultiva y ayudas públicas en el 1.er semestre',kpi:'% del equipo comercial formado',m:100,u:'%',r:100,resp:PT,ini:'Talleres para traducir datos técnicos en ahorro'},
+ {c:'A4',p:'A',le:'Ambas',map:'Promover la implicación del equipo',smart:'Implantar al menos 8 propuestas internas de mejora en el año 1',kpi:'N.º de propuestas implantadas',m:8,u:'',r:9,resp:DG,ini:'Comités mensuales del CMI entre las 8 direcciones'},
+ {c:'A5',p:'A',le:'Ambas',low:1,map:'Retener el talento',smart:'Rotación voluntaria ≤ 10 %',kpi:'Tasa de rotación voluntaria',m:10,u:'%',r:8,resp:PT,ini:'Acuerdos con Unizar y FP agraria, con becas'},
+ {c:'A6',p:'A',le:'LE2',map:'Desarrollar las competencias del personal',smart:'≥ 40 h de formación por empleado y plan de carrera para toda la plantilla',kpi:'Horas de formación por empleado',m:40,u:'h',r:42,resp:PT,ini:'Plan anual de desarrollo profesional'},
+ {c:'A7',p:'A',le:'Ambas',map:'Satisfacción del personal',smart:'Índice de satisfacción del personal ≥ 85 %',kpi:'Índice de satisfacción',m:85,u:'%',r:88,resp:PT,ini:'Encuestas semestrales, flexibilidad horaria y feedback'}
+];
+var BYC={};OBJ.forEach(function(o){BYC[o.c]=o});
+var PER={F:'Financiera',C:'Clientes',P:'Procesos internos',A:'Aprendizaje y crecimiento'};
+var FUENTE={F:'Contabilidad y presupuesto de tesorería',C:'CRM y encuestas a clientes',P:'Plataforma, sensores y registro de incidencias',A:'Personas y Talento (registros y encuestas internas)'};
+var LEC={LE1:'var(--le1)',LE2:'var(--le2)',Ambas:'var(--both)'};
+var LEN={LE1:'LE1 · Crecimiento rentable',LE2:'LE2 · Liderazgo tecnológico',Ambas:'Las dos líneas'};
+var AUTO={sales:'del simulador',subs:'del simulador',marg:'del simulador'};
+
+var unitTxt=function(u){return u==='%'?' %':u==='d'?' días':u==='h'?' h':''};
+var show=function(v,u){return u==='€'?eur(v):dec1(v)+unitTxt(u)};
+function comp(o){
+  var c=o.low?o.m/o.r:o.r/o.m;
+  if(!isFinite(c))c=o.low&&o.r<=0?1.2:0;
+  return Math.max(0,Math.min(1.2,c));
+}
+function state(o){var c=comp(o);return c>=.95?['Verde','ok']:c>=.85?['Ámbar','am']:['Rojo','ko']}
+function thresholds(o){
+  if(o.u==='€')return 'Verde ≥ '+eur(o.m*.95)+' · Ámbar ≥ '+eur(o.m*.85)+' · Rojo por debajo';
+  var f=function(v){return o.u==='d'?Math.floor(v)+' días':dec1(v)+unitTxt(o.u)};
+  if(o.low)return 'Verde ≤ '+f(o.m/.95)+' · Ámbar ≤ '+f(o.m/.85)+' · Rojo por encima';
+  return 'Verde ≥ '+f(o.m*.95)+' · Ámbar ≥ '+f(o.m*.85)+' · Rojo por debajo';
+}
+
+/* ===================== MAPA ===================== */
+var ROWS=[['F',['F1','F2','F4','F3']],['C',['C1/C2','C3','C4','C5']],['P',['P5','P3','P2','P1/P4']],['A',['A7','A2','A4','A5','A6']]];
+var MAPN={'F1':'Incrementar la cifra de ventas','F2':'Diversificar los ingresos','F4':'Asegurar la liquidez','F3':'Mejorar el margen operativo',
+ 'C1/C2':'Aumentar la cuota de mercado','C3':'Fidelizar a los clientes','C4':'Cumplir las expectativas del cliente','C5':'Reconocimiento de marca',
+ 'P5':'Mejorar la resolución de incidencias','P3':'Reducir el tiempo de los informes','P2':'Mejorar la fiabilidad y reducir errores','P1/P4':'Mejorar el desarrollo tecnológico',
+ 'A7':'Satisfacción del personal','A2':'Capacitar al equipo','A4':'Promover la implicación','A5':'Retener el talento','A6':'Desarrollar competencias'};
+var EDGES=[['A7','P5'],['A7','A4'],['A2','P5'],['A2','P3'],['A4','P3'],['A4','P2'],['A5','P2'],['A5','A6'],['A6','P1/P4'],
+ ['P5','C1/C2'],['P3','C3'],['P2','C4'],['P1/P4','C5'],['C5','C4'],['C4','C3'],
+ ['C1/C2','F1'],['C3','F2'],['C3','F4'],['C3','F3'],['C5','F3']];
+var boxOf=function(code){return code==='C1'||code==='C2'?'C1/C2':code==='P1'||code==='P4'?'P1/P4':code};
+var members=function(b){return b.split('/')};
+var bid=function(b){return 'mb-'+b.replace('/','-')};
+var rowOf={};ROWS.forEach(function(r,ri){r[1].forEach(function(b,ci){rowOf[b]=[ri,ci]})});
+var sel=null;
+
+function buildMap(){
+  var h='<svg id="mapsvg" aria-hidden="true"></svg>';
+  ROWS.forEach(function(r){
+    h+='<div class="mrow"><div class="mlab">'+PER[r[0]]+'</div><div class="mboxes" style="grid-template-columns:repeat('+r[1].length+',minmax(0,1fr))">';
+    r[1].forEach(function(b){
+      h+='<button type="button" class="mb" id="'+bid(b)+'" data-b="'+b+'" aria-pressed="false" style="border-left-color:'+LEC[BYC[members(b)[0]].le]+'"><span class="c">'+b+'</span><span class="t">'+MAPN[b]+'</span><span class="s"></span></button>';
+    });
+    h+='</div></div>';
+    if(r[0]==='F')h+='<div class="vp">Propuesta de valor: liderazgo tecnológico en agricultura de precisión</div>';
+  });
+  var map=$('#map');map.innerHTML=h;
+  map.addEventListener('click',function(e){var b=e.target.closest('.mb');if(b)selectBox(b.dataset.b===sel?null:b.dataset.b)});
+}
+function boxState(b){
+  var worst=['Verde','ok'];
+  members(b).forEach(function(c){var s=state(BYC[c]);if(s[1]==='ko'||(s[1]==='am'&&worst[1]==='ok'))worst=s});
+  return worst;
+}
+function paintMap(){
+  ROWS.forEach(function(r){r[1].forEach(function(b){
+    var el=document.getElementById(bid(b)),s=boxState(b);
+    el.className='mb '+s[1]+(sel&&sel!==b&&!related(sel,b)?' dim':'');
+    el.querySelector('.s').textContent='● '+s[0];
+    el.setAttribute('aria-label',b+', '+MAPN[b]+'. Estado: '+s[0]);
+  })});
+}
+function related(a,b){return EDGES.some(function(e){return (e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)})}
+function drawEdges(){
+  var map=$('#map'),svg=$('#mapsvg');if(!map||!svg)return;
+  var R=map.getBoundingClientRect();if(!R.width)return;
+  var rect=function(b){var r=document.getElementById(bid(b)).getBoundingClientRect();
+    return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,cx:(r.left+r.right)/2-R.left,cy:(r.top+r.bottom)/2-R.top}};
+  var h='<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8B948E"/></marker>'+
+        '<marker id="ah2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16241D"/></marker></defs>';
+  EDGES.forEach(function(e){
+    var A=rect(e[0]),B=rect(e[1]),ra=rowOf[e[0]],rb=rowOf[e[1]],d;
+    if(ra[0]!==rb[0]){var my=(A.t+B.b)/2;d='M'+A.cx+' '+A.t+'C'+A.cx+' '+my+' '+B.cx+' '+my+' '+B.cx+' '+B.b;}
+    else if(Math.abs(ra[1]-rb[1])===1){var y=A.cy,x1=B.cx<A.cx?A.l:A.r,x2=B.cx<A.cx?B.r:B.l;d='M'+x1+' '+y+'L'+x2+' '+y;}
+    else{d='M'+A.cx+' '+A.b+'C'+A.cx+' '+(A.b+34)+' '+B.cx+' '+(B.b+34)+' '+B.cx+' '+B.b;}
+    var on=sel&&(e[0]===sel||e[1]===sel);
+    h+='<path class="edge'+(on?' on':'')+'" d="'+d+'" marker-end="url(#'+(on?'ah2':'ah')+')"/>';
+  });
+  svg.innerHTML=h;
+}
+function relsHTML(b){
+  var to=EDGES.filter(function(e){return e[0]===b}).map(function(e){return e[1]});
+  var from=EDGES.filter(function(e){return e[1]===b}).map(function(e){return e[0]});
+  var chips=function(a){return a.length?a.map(function(x){return '<button type="button" class="rel" data-b="'+x+'">'+x+' · '+MAPN[x]+'</button>'}).join(''):'<span style="color:var(--mut)">Ninguno</span>'};
+  return '<div class="rels"><p><b>Se apoya en</b></p>'+chips(from)+'<p style="margin-top:10px"><b>Contribuye a</b></p>'+chips(to)+'</div>';
+}
+function selectBox(b){
+  sel=b;
+  $('#map').classList.toggle('has-sel',!!b);
+  document.querySelectorAll('.mb').forEach(function(el){el.setAttribute('aria-pressed',String(el.dataset.b===b))});
+  paintMap();drawEdges();
+  var p=$('#panel');
+  if(!b){p.innerHTML='<p class="empty">Pulsa un objetivo del mapa para ver su ficha y sus relaciones causa-efecto.</p>';return}
+  p.innerHTML=members(b).map(function(c){return fichaHTML(c,false)}).join('')+relsHTML(b);
+}
+
+/* ===================== FICHA ===================== */
+function fichaHTML(code,withId){
+  var o=BYC[code],s=state(o);
+  return '<div class="ficha"><h3'+(withId?' id="dlg-t"':'')+'>'+o.c+' · '+esc(o.map)+'</h3>'+
+    '<div class="sub">'+PER[o.p]+' · <span class="lt" style="background:'+LEC[o.le]+'">'+LEN[o.le]+'</span></div>'+
+    '<dl><dt>Objetivo SMART</dt><dd>'+esc(o.smart)+'</dd>'+
+    '<dt>Indicador (KPI)</dt><dd>'+esc(o.kpi)+(o.low?' (menos es mejor)':'')+'</dd>'+
+    '<dt>Meta</dt><dd>'+(o.low?'≤ ':'≥ ')+show(o.m,o.u)+'</dd>'+
+    '<dt>Valor real</dt><dd><b>'+show(o.r,o.u)+'</b>'+(o.auto?' ('+AUTO[o.auto]+')':'')+' · cumplimiento '+Math.round(comp(o)*100)+' % · <span class="pill '+s[1]+'">● '+s[0]+'</span></dd>'+
+    '<dt>Umbrales</dt><dd>'+thresholds(o)+'</dd>'+
+    '<dt>Frecuencia y fuente</dt><dd>Mensual, en el comité del CMI · '+(o.auto?'Simulador de presupuesto 2027':FUENTE[o.p])+'</dd>'+
+    '<dt>Iniciativa</dt><dd>'+esc(o.ini)+'</dd>'+
+    '<dt>Responsable</dt><dd>'+esc(o.resp)+'</dd></dl></div>';
+}
+var dlg=$('#dlg');
+function openFicha(code){
+  $('#dlg-c').innerHTML=fichaHTML(code,true)+relsHTML(boxOf(code));
+  if(typeof dlg.showModal==='function'){if(!dlg.open)dlg.showModal()}else dlg.setAttribute('open','');
+}
+$('#dlg-x').addEventListener('click',function(){dlg.close?dlg.close():dlg.removeAttribute('open')});
+dlg.addEventListener('click',function(e){
+  if(e.target===dlg){dlg.close();return}
+  var r=e.target.closest('.rel');if(r){var b=r.dataset.b;openFicha(members(b)[0])}
+});
+$('#panel').addEventListener('click',function(e){var r=e.target.closest('.rel');if(r)selectBox(r.dataset.b)});
+
+/* ===================== CMI ===================== */
+function buildCMI(){
+  var h='',last='';
+  OBJ.forEach(function(o,i){
+    if(o.p!==last){last=o.p;h+='<tr class="per"><td colspan="7">'+PER[o.p]+'</td></tr>'}
+    var real=o.auto?'<span class="auto" id="r'+i+'"></span>'
+      :'<input id="r'+i+'" type="number" step="0.1" min="0" value="'+o.r+'" aria-label="Valor real de '+o.c+'"><span class="unit">'+(o.u==='%'?'%':o.u==='d'?'días':o.u==='h'?'h':'')+'</span>';
+    h+='<tr class="obj" data-c="'+o.c+'">'+
+      '<td data-l="Código"><button type="button" class="cod" aria-label="Ver la ficha de '+o.c+'">'+o.c+'</button></td>'+
+      '<td class="full" data-l="Objetivo"><span class="on-t">'+esc(o.map)+'</span><span class="on-s">'+esc(o.smart)+'</span></td>'+
+      '<td data-l="Indicador">'+esc(o.kpi)+(o.low?' <span style="color:var(--mut)">(↓ menos es mejor)</span>':'')+'</td>'+
+      '<td class="n" data-l="Meta">'+(o.low?'≤ ':'≥ ')+show(o.m,o.u)+'</td>'+
+      '<td class="n" data-l="Real">'+real+'</td>'+
+      '<td data-l="Cumplimiento" style="white-space:nowrap"><span class="bar-c"><i id="b'+i+'"></i></span><span id="p'+i+'" style="font-variant-numeric:tabular-nums"></span></td>'+
+      '<td data-l="Estado"><span class="pill" id="s'+i+'"></span></td></tr>';
+  });
+  $('#cmi tbody').innerHTML=h;
+  OBJ.forEach(function(o,i){if(!o.auto)document.getElementById('r'+i).addEventListener('input',function(e){
+    var v=parseFloat(e.target.value);o.r=isNaN(v)?0:v;paintCMI();paintMap();if(sel)selectBox(sel);
+  })});
+  $('#cmi tbody').addEventListener('click',function(e){
+    if(e.target.closest('input'))return;
+    var tr=e.target.closest('tr.obj');if(tr)openFicha(tr.dataset.c);
+  });
+}
+function paintCMI(){
+  var n={ok:0,am:0,ko:0},sum=0;
+  OBJ.forEach(function(o,i){
+    if(o.auto)document.getElementById('r'+i).innerHTML=show(o.r,o.u)+'<small>'+AUTO[o.auto]+'</small>';
+    var c=comp(o),s=state(o);n[s[1]]++;sum+=c;
+    document.getElementById('p'+i).textContent=Math.round(c*100)+' %';
+    var b=document.getElementById('b'+i);b.style.width=Math.min(100,c/1.2*100)+'%';b.style.background='var(--'+(s[1]==='ok'?'g':s[1]==='am'?'amb':'red')+')';
+    var el=document.getElementById('s'+i);el.textContent='● '+s[0];el.className='pill '+s[1];
+  });
+  $('#sum').innerHTML=
+    '<div class="card ok-c"><div class="num ok">'+n.ok+'</div><div class="l">objetivos en verde</div></div>'+
+    '<div class="card am-c"><div class="num am">'+n.am+'</div><div class="l">en ámbar</div></div>'+
+    '<div class="card ko-c"><div class="num ko">'+n.ko+'</div><div class="l">en rojo</div></div>'+
+    '<div class="card av-c"><div class="num">'+Math.round(sum/OBJ.length*100)+' %</div><div class="l">cumplimiento medio (de '+OBJ.length+')</div></div>';
+}
+
+/* ===================== SIMULADOR ===================== */
+var B=sim(P.base),cur={},R=B;
+var ids=['kv','kcv','ld','lc','ex','cx'];
+var sgn=function(v){return v>0?'+'+v:v<0?'−'+Math.abs(v):'0'};
+var fmt={kv:function(v){return sgn(v)+' %'},kcv:function(v){return sgn(v)+' %'},
+  ld:function(v){return v===0?'al contado':v*30+' días'},lc:function(v){return v===0?'al contado':v*30+' días'},
+  ex:function(v){return eur(v)+'/mes'},cx:function(v){return eur(v)}};
+function kpi(l,v,d,cls){return '<div class="card kpi"><div class="l">'+l+'</div><div class="num '+(cls||'')+'">'+v+'</div><div class="d">'+d+'</div></div>'}
+function delta(a,b){var d=a-b;return Math.abs(d)<1?'igual que el base':(d>0?'+':'−')+eur(Math.abs(d)).replace('−','')+' frente al base'}
+
+function draw(r){
+  var s=$('#ch'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  var all=r.cash.concat(B.cash,[COL,0]),lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+  var pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  var small=W<560,pl=small?46:64,pr=small?12:72,pt=14,pb=30;
+  var x=function(i){return pl+i*(W-pl-pr)/11},y=function(v){return pt+(hi-v)*(H-pt-pb)/(hi-lo)};
+  var line=function(a){return a.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)}).join('')};
+  var g='',step=hi-lo>160000?50000:hi-lo>70000?25000:10000;
+  // zona de reserva bajo el colchón
+  g+='<rect x="'+pl+'" y="'+y(COL)+'" width="'+(W-pl-pr)+'" height="'+Math.max(0,y(lo)-y(COL))+'" fill="#B3402A" fill-opacity=".07"/>';
+  for(var v=Math.ceil(lo/step)*step;v<=hi;v+=step){
+    g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(v===0?'#9AA39D':'#E4E0D4')+'"'+(v===0?' stroke-width="1.5"':'')+'/>';
+    g+='<text x="'+(pl-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="#55606B">'+(v/1000).toLocaleString('de-DE').replace('-','−')+' k€</text>';
+  }
+  M.forEach(function(m,i){if(!small||i%2===0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="#55606B">'+m+'</text>'});
+  g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(COL)+'" y2="'+y(COL)+'" stroke="#B3402A" stroke-width="2" stroke-dasharray="7 6"/>';
+  if(!small)g+='<text x="'+(W-pr+6)+'" y="'+(y(COL)+4)+'" font-size="12" font-weight="600" fill="#B3402A">Colchón</text>';
+  g+='<path d="'+line(B.cash)+'" fill="none" stroke="#9AA39D" stroke-width="2.5" stroke-dasharray="1 0"/>';
+  g+='<path d="'+line(r.cash)+'L'+x(11)+' '+y(Math.max(lo,Math.min(0,hi)))+'L'+x(0)+' '+y(Math.max(lo,Math.min(0,hi)))+'Z" fill="#23744A" fill-opacity=".08"/>';
+  g+='<path d="'+line(r.cash)+'" fill="none" stroke="#23744A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  r.cash.forEach(function(v,i){var bad=v<COL;
+    g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(bad?6:4.5)+'" fill="'+(bad?'#B3402A':'#23744A')+'" stroke="#FCFBF7" stroke-width="2"><title>'+MF[i]+': '+eur(v)+'</title></circle>'});
+  var lab=function(i,txt,above){var yy=y(r.cash[i])+(above?-14:22);
+    return '<text x="'+Math.min(W-4,x(i)+(i===11&&!small?8:0))+'" y="'+yy+'" text-anchor="'+(i===11?(small?'end':'start'):'middle')+'" font-size="13" font-weight="700" fill="'+(r.cash[i]<COL?'#B3402A':'#16241D')+'" paint-order="stroke" stroke="#FCFBF7" stroke-width="4">'+txt+'</text>'};
+  if(r.minM!==11)g+=lab(r.minM,'mín. '+eur(r.min),false);
+  g+=lab(11,eur(r.end),r.minM!==11);
+  s.innerHTML=g;
+}
+
+function alertsFor(r){
+  var a=[],under=r.cash.findIndex(function(v){return v<COL}),neg=r.cash.findIndex(function(v){return v<0});
+  if(neg>=0)a.push(['k','Alerta roja · Tesorería','Caja negativa desde '+MF[neg]+'.','Activar la póliza de crédito de 25.000 €, frenar contrataciones y aplazar inversiones. Responsables: CFO, CEO y Comercial.'+(under>=0&&under<neg?' La caja ya baja del colchón en '+MF[under]+'.':'')]);
+  else if(under>=0)a.push(['w','Aviso ámbar · Tesorería','La caja baja del colchón de 20.000 € en '+MF[under]+'.','Preparar la póliza, pedir anticipos al instalar kits y acortar el cobro a cooperativas.']);
+  else a.push(['','Correcto · Tesorería','La caja se mantiene por encima del colchón todo el año.','Mínimo de '+eur(r.min)+' en '+MF[r.minM]+'. Seguir el plan y revisar el cuadro de mando cada mes.']);
+  if(r.ebitda<0)a.push(['k','Alerta roja · Rentabilidad','EBITDA negativo: '+eur(r.ebitda)+'.','No se cumple F3. Revisar costes fijos y reforzar la captación en cooperativas con las parcelas piloto.']);
+  else if(r.marg<5)a.push(['w','Aviso ámbar · Rentabilidad','Margen EBITDA del '+pct(r.marg)+', por debajo de la meta del 5 % (F3).','Normal en el año de lanzamiento: contener costes fijos con renting y pilotos por campaña, y vigilar que el margen suba en 2028.']);
+  else a.push(['','Correcto · Rentabilidad','Margen EBITDA del '+pct(r.marg)+': se cumple la meta del 5 % (F3).','Hay margen para crecer: valorar adelantar el tercer dron si la lista de espera de vuelos supera los 15 días.']);
+  var sv=r.sales/B.sales-1;
+  if(Math.abs(sv)>.1)a.push([sv<0?'w':'',(sv<0?'Aviso ámbar':'Oportunidad')+' · Ventas','Ventas un '+Math.round(Math.abs(sv)*100)+' % '+(sv<0?'por debajo':'por encima')+' del plan.',
+    sv<0?'Desviación mayor del ±10 %: el Controller la lleva al comité mensual con un plan de choque comercial.':'Desviación mayor del ±10 %: el Controller la lleva al comité. Preparar capacidad: un técnico más o un tercer dron.']);
+  else a.push(['','Correcto · Ventas','Ventas dentro del ±10 % del plan ('+(sv>=0?'+':'−')+pct(Math.abs(sv*100))+').','Sin desviación relevante que llevar al comité.']);
+  return a;
+}
+
+function update(){
+  ids.forEach(function(k){cur[k]=+document.getElementById(k).value;document.getElementById(k+'v').textContent=fmt[k](cur[k])});
+  var r=R=sim(cur);
+  $('#kpis').innerHTML=
+    kpi('Ventas 2027',eur(r.sales),delta(r.sales,B.sales))+
+    kpi('EBITDA',eur(r.ebitda),'Margen '+pct(r.marg)+' · meta 5 %',r.ebitda<0?'ko':r.marg<5?'am':'ok')+
+    kpi('Resultado neto',eur(r.net),r.net>0?'Tras el 15 % de impuesto de sociedades':'Pérdida: sin impuesto de sociedades',r.net<0?'ko':'ok')+
+    kpi('Caja mínima del año',eur(r.min),MF[r.minM]+' · '+(r.min<0?'por debajo de cero':r.min<COL?'bajo el colchón':'sobre el colchón'),r.min<0?'ko':r.min<COL?'am':'ok')+
+    kpi('Caja a 31 de diciembre',eur(r.end),delta(r.end,B.end),r.end<0?'ko':r.end<COL?'am':'ok')+
+    kpi('Caja tras el IVA del 4.º trim.',eur(r.afterQ4),'Pago de '+eur(r.q4)+' en enero de 2028',r.afterQ4<0?'ko':r.afterQ4<COL?'am':'ok');
+  draw(r);
+  $('#alerts').innerHTML=alertsFor(r).map(function(x){return '<div class="al '+x[0]+'"><span class="tag">'+x[1]+'</span><b>'+x[2]+'</b><span class="t">'+x[3]+'</span></div>'}).join('');
+  BYC.F1.r=r.sales;BYC.F2.r=r.subsPct;BYC.F3.r=r.marg;
+  paintCMI();paintMap();if(sel)selectBox(sel);
+  var on=Object.keys(P).find(function(k){return ids.every(function(i){return P[k][i]===cur[i]})});
+  document.querySelectorAll('.pres button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.p===on))});
+  $('#scen').textContent=on?'Escenario '+PNAME[on].toLowerCase()+' del Excel':'Escenario personalizado';
+}
+function setPreset(k){var p=P[k];ids.forEach(function(i){document.getElementById(i).value=p[i]});update()}
+
+ids.forEach(function(k){document.getElementById(k).addEventListener('input',update)});
+document.querySelectorAll('.pres button').forEach(function(b){b.addEventListener('click',function(){setPreset(b.dataset.p)})});
+$('#reset').addEventListener('click',function(){setPreset('base')});
+
+buildCMI();buildMap();update();
+
+var t=runTests(),chip=$('#testchip');
+chip.innerHTML='Modelo frente al Excel <b>'+(t.ok?'cuadra en los 3 escenarios':t.fails.length+' diferencias')+'</b>';
+chip.title=t.exact+' de '+t.checks+' comprobaciones exactas al euro'+(t.near.length?'; '+t.near.length+' a menos de 1 € por el redondeo a céntimos de las series de partida':'');
+if(!t.ok)chip.classList.add('bad');
+
+if('ResizeObserver' in window){
+  new ResizeObserver(function(){draw(R)}).observe($('#ch'));
+  new ResizeObserver(function(){drawEdges()}).observe($('#map'));
+}else window.addEventListener('resize',function(){draw(R);drawEdges()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawEdges);
+})();
+</script>
+</body>
+</html>
